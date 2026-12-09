@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d2e">
+<title>Wichtls</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1920" height="1080"></canvas>
+  <div id="hud">
+    <div id="portraits"></div>
+    <div id="clock"><span id="wx">☀️</span><span id="time">--:--</span><span id="stock" title="Vorräte · Mahlzeiten"></span></div>
+    <div id="toast"></div>
+    <div id="bar">
+      <input id="cmd" type="text" placeholder="Sag den Wichtls etwas … (z. B. „Fynn, koch was!“)" autocomplete="off" enterkeyhint="send">
+      <button id="send" title="Senden">➤</button>
+      <span class="sep"></span>
+      <button class="spd on" data-s="1">1×</button><button class="spd" data-s="20">20×</button><button class="spd" data-s="200">200×</button><button class="spd" data-s="2000">2000×</button>
+    </div>
+    <div id="btns">
+      <button id="bChron" title="Chronik">🍃</button>
+      <button id="bFull" title="Vollbild">⛶</button>
+      <button id="bSet" title="Einstellungen">⚙</button>
+    </div>
+    <aside id="panel" class="drawer"></aside>
+    <aside id="chron" class="drawer left"><header><h2>Chronik</h2><button class="x" data-close="chron">✕</button></header><div id="chronList"></div></aside>
+    <div id="modal" class="modal"></div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
