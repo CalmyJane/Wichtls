@@ -3,7 +3,7 @@ import { W, H, FLOOR_Y, FDEF } from './house.js';
 import { Scene } from './scene.js';
 import { drawWichtl, drawPortrait } from './wdraw.js';
 import { drawFurn } from './furn.js';
-import { clamp, fmtTime, fmtDate, hourOf } from './util.js';
+import { clamp, fmtTime, fmtDate, hourOf, store } from './util.js';
 import { TRAITS, SKILLS, WEATHER_NAMES, FURN_NAMES } from './data.js';
 import * as S from './sim.js';
 import { AI, saveCfg, aiReady, think, tick as aiTick } from './ai.js';
@@ -25,7 +25,7 @@ function hook() {
 }
 function boot() {
   let away = null;
-  const saved = params.has('fresh') ? null : localStorage.getItem(SAVE);
+  const saved = params.has('fresh') ? null : store.get(SAVE);
   if (saved) { try { world = S.deserialize(saved); const el = (Date.now() - (world.savedReal || Date.now())) / 1000; if (el > 90) away = { el, items: S.catchUp(world, el) }; } catch (e) { console.warn('Spielstand unlesbar, neue Welt', e); world = null; } }
   if (!world) world = S.newWorld(params.has('seed') ? +params.get('seed') : undefined);
   hook();
@@ -33,7 +33,7 @@ function boot() {
   requestAnimationFrame(frame);
   setInterval(save, 20000); setInterval(slowUI, 700);
 }
-function save() { if (!world) return; world.savedReal = Date.now(); try { localStorage.setItem(SAVE, S.serialize(world)); } catch (e) { console.warn(e); } }
+function save() { if (!world) return; world.savedReal = Date.now(); try { store.set(SAVE, S.serialize(world)); } catch (e) { console.warn(e); } }
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); save(); }
@@ -213,7 +213,7 @@ $('#bSet').onclick = () => {
   const prov = () => { $('#baseRow').style.display = $('#aiProv').value === 'openai' ? '' : 'none'; if ($('#aiProv').value === 'openai' && $('#aiModel').value.startsWith('claude')) $('#aiModel').value = ''; if ($('#aiProv').value === 'anthropic' && !$('#aiModel').value) $('#aiModel').value = 'claude-opus-5-5'; }; $('#aiProv').onchange = prov; prov();
   $('#aiSave').onclick = () => { read(); stat(); toast(aiReady() ? 'KI ist eingeschaltet.' : 'Gespeichert.'); };
   $('#aiNow').onclick = async () => { read(); if (!aiReady()) { AI.status = 'Bitte einschalten und Schlüssel eintragen'; stat(); return; } const r = await think(world, world.aiAwake ? {} : { awaken: true }); world.aiAwake = true; if (r?.error) toast('KI-Fehler: ' + r.error); };
-  $('#newWorld').onclick = () => { if (!confirm('Wirklich eine ganz neue Welt beginnen? Die jetzigen Wichtls gehen verloren.')) return; world = S.newWorld(); selId = null; hook(); save(); modal.classList.remove('open'); showWelcome(); };
+  $('#newWorld').onclick = (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.dataset.label = b.textContent; b.textContent = 'Wirklich? Alle Wichtls gehen verloren – nochmal tippen'; setTimeout(() => { delete b.dataset.sure; b.textContent = b.dataset.label; }, 4000); return; } world = S.newWorld(); selId = null; hook(); save(); modal.classList.remove('open'); showWelcome(); };
 };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { modal.classList.remove('open'); select(null); $('#chron').classList.remove('open'); } });
 

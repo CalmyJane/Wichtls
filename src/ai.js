@@ -1,6 +1,6 @@
 // Optionale KI-Schicht (eigener API-Key, direkt aus dem Browser).
 // Die Simulation laeuft ohne sie; mit ihr bekommen die Wichtls echte Gedanken, Absichten und kreative Entscheidungen.
-import { clamp, hourOf, fmtTime } from './util.js';
+import { clamp, hourOf, fmtTime, store } from './util.js';
 import { FDEF, roomAt } from './house.js';
 import { HATS } from './wdraw.js';
 import { TRAITS, ROOM_NAMES, FURN_NAMES, WEATHER_NAMES } from './data.js';
@@ -8,10 +8,10 @@ import * as S from './sim.js';
 
 const LS = 'wichtls.ai';
 export const AI = {
-  cfg: Object.assign({ on: false, provider: 'anthropic', key: '', model: 'claude-opus-5-5', base: 'https://api.openai.com/v1', every: 10 }, JSON.parse(localStorage.getItem(LS) || '{}')),
+  cfg: Object.assign({ on: false, provider: 'anthropic', key: '', model: 'claude-opus-5-5', base: 'https://api.openai.com/v1', every: 10 }, (() => { try { return JSON.parse(store.get(LS) || '{}'); } catch { return {}; } })()),
   busy: false, last: 0, status: 'aus', usage: { calls: 0, inp: 0, out: 0 }, awakened: false,
 };
-export function saveCfg() { localStorage.setItem(LS, JSON.stringify(AI.cfg)); }
+export function saveCfg() { store.set(LS, JSON.stringify(AI.cfg)); }
 export const aiReady = () => AI.cfg.on && !!AI.cfg.key;
 
 const ACTIONS = ['schlafen', 'essen', 'kochen', 'gaertnern', 'lesen', 'basteln', 'musizieren', 'tanzen', 'baden', 'malen', 'sterne', 'spazieren', 'putzen', 'kamin', 'fenster', 'schmollen', 'feiern'];

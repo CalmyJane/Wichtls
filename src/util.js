@@ -50,3 +50,10 @@ export function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, (_, k) => (va
 export function fmtTime(t) { const d = new Date(t * 1000); return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0'); }
 export function fmtDate(t) { const d = new Date(t * 1000); return d.getDate() + '.' + (d.getMonth() + 1) + '. ' + fmtTime(t); }
 export function hourOf(t) { const d = new Date(t * 1000); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+
+// localStorage kann in eingebetteten oder privaten Ansichten fehlen oder werfen.
+const memStore = {};
+export const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return k in memStore ? memStore[k] : null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { memStore[k] = v; } },
+};
